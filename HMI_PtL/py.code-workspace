@@ -1,0 +1,22 @@
+{
+	"folders": [
+		{
+			"path": "../py"
+		},
+		{
+			"name": "HMI_PtL",
+			"path": "."
+		},
+		{
+			"name": "coba-multiplex",
+			"path": "coba-multiplex"
+		},
+		{
+			"name": "test_i2c",
+			"path": "test_i2c"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "py"
+	}
+}

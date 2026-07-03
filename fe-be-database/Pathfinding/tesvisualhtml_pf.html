@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Preview Canvas Rute WNS 1</title>
+    <style>
+        body { background-color: #f8f9fa; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 50px; }
+        .map-card { background: #a96c2e; padding: 20px; border-radius: 20px; text-align: center; border: 1px solid #eee; }
+        .canvas-container { position: relative; display: inline-block; background-color: #ffffff; border-radius: 15px; overflow: hidden; border: 2px solid #ccc; width: 400px; height: 400px; }
+        
+        /* Ini cuma kotak-kotak abu-abu pura-puranya gambar dummy layout rak lu */
+        .dummy-bg { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 40px 20px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #f0f0f0, #f0f0f0 10px, #ffffff 10px, #ffffff 20px); }
+        .dummy-rak { background: #1f77b4; border-radius: 5px; opacity: 0.5; }
+        
+        .btn-simulasi { margin-top: 30px; padding: 15px 30px; font-size: 16px; background-color: #bca085; color: white; border: none; border-radius: 25px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-simulasi:hover { background-color: #a68b70; transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+    <div class="map-card">
+        <div class="canvas-container">
+            <div class="dummy-bg">
+                <div class="dummy-rak"></div><div class="dummy-rak"></div><div class="dummy-rak"></div>
+            </div>
+            
+            <canvas id="ruteCanvas" width="400" height="400" style="position: absolute; top: 0; left: 0; pointer-events: none;"></canvas>
+        </div>
+        <div style="font-weight: 700; color: #ffffff; margin-top: 15px;">Live Tracking Agent</div>
+    </div>
+
+    <button class="btn-simulasi" onclick="terimaDataMQTTPalsu()">Simulasi Terima Payload MQTT</button>
+
+    <script>
+        // Kamus Piksel (X, Y) buatan buat simulasi
+        const nodePixels = {
+            "Base": {x: 200, y: 360},
+            "X3_B": {x: 200, y: 280},
+            "X2_B": {x: 200, y: 150},
+            "B2": {x: 130, y: 150} // Belok ke kiri masuk rak
+        };
+
+        function gambarRuteAgent(ruteArray) {
+            const canvas = document.getElementById('ruteCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // Bersihin canvas tiap ada rute baru
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (!ruteArray || ruteArray.length < 2) return;
+
+            // 1. Gambar Garis Rute (Spidol Merah)
+            ctx.beginPath();
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#ff1900'; 
+
+            ctx.moveTo(nodePixels[ruteArray[0]].x, nodePixels[ruteArray[0]].y);
+            for (let i = 1; i < ruteArray.length; i++) {
+                ctx.lineTo(nodePixels[ruteArray[i]].x, nodePixels[ruteArray[i]].y);
+            }
+            ctx.stroke();
+
+            // 2. Gambar Titik/Bulatan di setiap Node biar rapi
+            ruteArray.forEach(node => {
+                ctx.beginPath();
+                ctx.arc(nodePixels[node].x, nodePixels[node].y, 6, 0, 2 * Math.PI);
+                ctx.fillStyle = '#ff1900';
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            });
+        }
+
+        // Fungsi ini pura-puranya ngegantiin fungsi onMessageArrived lu
+        function terimaDataMQTTPalsu() {
+            console.log("Menerima rute dari Python Cooperative A*...");
+            let dummyPayloadRute = ["Base", "X3_B", "X2_B", "B2"];
+            gambarRuteAgent(dummyPayloadRute);
+        }
+    </script>
+</body>
+</html>
